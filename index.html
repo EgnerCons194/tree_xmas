@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Merry Christmas</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0b0f17;overflow:hidden;font-family:ui-monospace,Menlo,Consolas,monospace}
+body{display:flex;align-items:center;justify-content:center}
+#stage{width:min(100vw,56.25vh);width:min(100vw,56.25dvh);aspect-ratio:9/16;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#scene{position:relative;height:100%;overflow:hidden}
+canvas{width:100%;height:100%;display:block}
+#greeting{position:absolute;z-index:1;top:2%;left:5%;width:90%;height:42px;overflow:hidden;border:2px solid #f4cf78;border-radius:14px;background:linear-gradient(135deg,rgba(102,18,35,.97),rgba(40,18,36,.96));box-shadow:0 0 0 3px rgba(180,45,54,.55),0 0 22px rgba(255,190,75,.38);color:#fff2c4;text-align:center;pointer-events:none;font-family:Georgia,"Times New Roman",serif;transition:all .8s cubic-bezier(.34,1.4,.64,1)}
+#greeting h1{font-size:clamp(14px,4vw,20px);line-height:38px;white-space:nowrap;text-shadow:0 0 8px rgba(255,212,105,.7);transition:all .8s}
+#greeting.open{top:13%;left:7%;width:86%;height:70%;border-radius:20px;box-shadow:0 0 0 6px rgba(180,45,54,.65),0 0 60px rgba(255,190,75,.6)}
+#greeting.open h1{font-size:min(8vw,4.5vh);line-height:1.2;margin-top:12%;white-space:normal}
+.isi{padding:0 9%;opacity:0;transform:translateY(16px);transition:.3s}
+.open .isi{opacity:1;transform:none;transition:.7s .6s}
+.bintang{font-size:min(12vw,7vh);color:#ffd45e;margin:8% 0;text-shadow:0 0 18px #ffbe4b}
+.isi p{font-size:min(4.2vw,2.3vh);line-height:1.7}
+.isi small{display:block;margin-top:10%;font-style:italic;font-size:min(3.6vw,2vh);color:#f4cf78}
+#hint{position:absolute;bottom:3%;width:100%;text-align:center;font-size:11px;color:#f4cf78;opacity:0;transition:opacity .6s;pointer-events:none}
+#hint.show{opacity:1}
+/* hiasan meriah */
+#greeting{overflow:visible;height:54px;border:6px solid transparent;background:linear-gradient(160deg,#b3122f,#6d0a22 55%,#0f4a33) padding-box,repeating-linear-gradient(45deg,#fff 0 8px,#e0243f 8px 16px) border-box;animation:ayun 3.5s ease-in-out infinite,kilau 2s ease-in-out infinite alternate}
+#greeting h1{line-height:42px;font-family:"Snell Roundhand","Segoe Script","Dancing Script",cursive;font-weight:bold;font-size:clamp(20px,6vw,28px);background:linear-gradient(100deg,#ffd35a 30%,#fff 50%,#ffd35a 70%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 1px #3a0410);animation:teks 3s linear infinite}
+#greeting.open{height:70%;animation:kilau 2s ease-in-out infinite alternate}
+#greeting.open h1{font-size:min(11vw,6vh)}
+#greeting::before{content:"";position:absolute;left:8px;right:8px;top:-12px;height:13px;background:radial-gradient(circle at 50% 100%,#fff 62%,transparent 65%) 0 0/22px 17px}
+.lampu{position:absolute;left:10px;right:10px;bottom:-9px;display:flex;justify-content:space-between}
+.lampu b{width:8px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 0 9px 3px currentColor;animation:kedip 1s infinite alternate}
+.lampu b:nth-child(4n+1){color:#ffd23f}.lampu b:nth-child(4n+2){color:#3dff8b;animation-delay:-.3s}
+.lampu b:nth-child(4n+3){color:#ff4d5e;animation-delay:-.6s}.lampu b:nth-child(4n){color:#53c7ff;animation-delay:-.9s}
+.lonceng{position:absolute;top:-10px;font-style:normal;font-size:24px;animation:goyang .9s ease-in-out infinite alternate;transform-origin:top}
+.kiri{left:-10px}.kanan{right:-10px;animation-delay:-.5s}
+.confetti{position:absolute;top:-30px;z-index:2;pointer-events:none;animation:jatuh linear forwards}
+@keyframes ayun{0%,100%{rotate:-1.5deg}50%{rotate:1.5deg}}
+@keyframes kilau{from{box-shadow:0 0 12px #ffbe4b88}to{box-shadow:0 0 34px #ffbe4bee}}
+@keyframes teks{to{background-position:-250% 0}}
+@keyframes kedip{to{opacity:.25}}
+@keyframes goyang{from{rotate:-18deg}to{rotate:18deg}}
+@keyframes jatuh{to{translate:0 110vh;rotate:540deg}}
+/* kartu gaya cat air */
+.bunga{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:.3s;pointer-events:none}
+.open .bunga{opacity:1;transition:1s .5s}
+#greeting.open{--u:min(1vw,.5625vh);top:14%;left:7%;width:86%;height:68%}
+.open .bintang{display:none}
+#greeting.open h1{position:relative;margin-top:19%;padding:0 10%;font-size:calc(var(--u)*13);line-height:1.05}
+.open .isi{position:relative;padding:6% 18% 0}
+.open .isi p{font-size:calc(var(--u)*3.9);line-height:1.6;font-variant:small-caps}
+.dari{margin-top:7%;font:bold calc(var(--u,4px)*6.5) "Snell Roundhand","Segoe Script","Dancing Script",cursive;color:#ffd35a}
+#greeting,#greeting h1{transition:none}
+#greeting{animation:ayun 3.5s ease-in-out infinite}
+#greeting.open{animation:none}
+#greeting h1{animation:none;filter:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scene">
+    <canvas id="cv"></canvas>
+    <header id="greeting">
+      <h1>Merry Christmas!</h1>
+      <i class="lonceng kiri">🔔</i><i class="lonceng kanan">🔔</i>
+      <div class="lampu"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+      <div class="isi">
+        <div class="bintang">🎅🎄🎁</div>
+        <p>May the peace and love of Christmas always be with you and your family. May all the good things come your way.<br>God bless you! ❤️<br>- Egner</p>
+      </div>
+    </header>
+    <div id="hint">✨ Tap to open your card ✨</div>
+  </div>
+</div>
+<script>
+const TAU=Math.PI*2, RAMP=" .,:-=+*x%#&@W";
+let seed=1225;
+function rnd(){seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const rr=(a,b)=>a+rnd()*(b-a);
+const clamp=v=>v<0?0:v>1?1:v;
+
+// materials: green, snow, yellow, white, red, gold, trunk
+const RGB=[[52,190,100],[232,242,255],[255,205,80],[255,250,232],[238,62,70],[240,180,45],[154,98,58]];
+const COL=RGB.map(c=>[.3,.45,.6,.75,.88,1].map(k=>`rgb(${c.map((v,i)=>Math.round(v*k+[11,15,23][i]*(1-k)))})`));
+
+const pts=[], tips=[];
+function add(x,y,z,m,t,b,extra){pts.push(Object.assign({x,y,z,m,t,b},extra))}
+const radius=h=>.46*Math.pow(1-h,.92)+.035;
+
+// 24 whorls of drooping branches
+for(let i=0;i<24;i++){
+  const h=i/23, y=.13+h*.83, n=Math.round(11-5*h);
+  for(let j=0;j<n;j++){
+    const a=j/n*TAU+i*2.4+rr(-.2,.2), len=radius(h)*rr(.82,1.1), ca=Math.cos(a), sa=Math.sin(a);
+    const at=(u,side,dy)=>[ca*u*len-sa*side, y+dy-len*(.06*u+.22*u*u), sa*u*len+ca*side];
+    for(let k=0,N=Math.round(14+len*150);k<N;k++){
+      const u=Math.pow(rnd(),.75), p=at(u,rr(-1,1)*len*.2*(1-u*.8),rr(-.014,.014));
+      add(...p,0,2+(1.02-p[1])*3.5+rnd()*.25,.2+u*.5+rnd()*.25);
+      if(h>.4&&u>.4&&rnd()<.16*h+.04) add(p[0],p[1]+.018,p[2],1,2.15+(1.02-p[1])*3.5,.9,{ch:'#'});
+    }
+    tips.push(at(1.03,0,.004));
+  }
+}
+for(let k=0;k<90;k++){const u=rnd(),a=rnd()*TAU,r=(1-u)*.035;add(r*Math.cos(a),.93+u*.11,r*Math.sin(a),u>.6?1:0,2+rnd()*.2,.8)}
+
+// trunk with vertical bark ridges
+for(let k=0;k<1100;k++){
+  const a=rnd()*TAU, y=rr(-.16,.17), ridge=Math.sin(a*11+Math.sin(y*60))>0, r=ridge?.072:.063;
+  add(r*Math.cos(a),y,r*Math.sin(a),6,6+(.17-y)*2.4,ridge?.9:.4);
+}
+
+function fib(n){return Array.from({length:n},(_,i)=>{const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996;return[r*Math.cos(a),y,r*Math.sin(a)]})}
+
+// ornaments
+const ball=fib(34);
+for(let i=0;i<34;i++){
+  const h=Math.pow(rnd(),1.3)*.8+.03, a=i*2.39996+rr(-.3,.3), r=radius(h)*.9;
+  const c=[r*Math.cos(a), .13+h*.83-radius(h)*.2, r*Math.sin(a)], t=7+rnd()*1.6, m=i%2?4:5;
+  for(const [x,y,z] of ball) add(c[0]+x*.025,c[1]+y*.025,c[2]+z*.025,m,t,.45+.55*clamp(y*.7-x*.5+.3),{c});
+}
+
+// spiral garland
+for(let k=0;k<1100;k++){
+  const u=k/1100, h=.9*(1-u), a=u*5.5*TAU, r=radius(h)*.98+rr(-.006,.006);
+  add(r*Math.cos(a), .12+h*.83-radius(h)*.18+Math.sin(a*5)*.012+rr(-.006,.006), r*Math.sin(a),5,7.2+u*1.7,k%7?.55:1);
+}
+
+// 170 fairy lights on branch tips
+for(let i=tips.length-1;i>0;i--){const j=rnd()*(i+1)|0;[tips[i],tips[j]]=[tips[j],tips[i]]}
+tips.slice(0,170).forEach(([x,y,z],i)=>add(x,y,z,rnd()<.16?3:2,9+i*1.95/170,1,{light:true,ph:rnd()*TAU,sp:rr(3,7)}));
+
+// six presents
+[[4,5],[1,4],[0,4],[5,4],[4,1],[1,5]].forEach(([box,rib],i)=>{
+  const a=i/6*TAU+.3, d=rr(.32,.43), w=rr(.055,.075), hh=rr(.05,.09);
+  const cx=d*Math.cos(a), cz=d*Math.sin(a), c=[cx,-.16,cz], t=11+i*.12;
+  for(let k=0;k<520;k++){
+    const f=rnd()*5|0; let x=rr(-1,1), y=rnd(), z=rr(-1,1);
+    if(f==0)y=1; else if(f<3)x=f==1?-1:1; else z=f==3?-1:1;
+    const isR=(Math.abs(x)<.22&&Math.abs(x)!==1)||(Math.abs(z)<.22&&Math.abs(z)!==1);
+    const edge=(Math.abs(x)>.9)+(Math.abs(z)>.9)+(y>.92||y<.08)>1;
+    add(cx+x*w,-.16+y*hh,cz+z*w,isR?rib:box,t,edge?1:f==0?.8:f<3?.5:.65,{c});
+  }
+  for(let k=0;k<70;k++){
+    const q=k/70*TAU, s=k%2?1:-1, l=(1-Math.cos(q))*.5;
+    add(cx+s*l*w*.8,-.16+hh+.008+Math.sin(q)*.018+l*.012,cz+Math.sin(q)*.008,rib,t,1,{c});
+  }
+});
+
+const flakes=Array.from({length:150},()=>({x:rnd(),y:rnd(),v:rr(.025,.075),ph:rnd()*TAU,plus:rnd()<.35}));
+
+// canvas
+const cv=document.getElementById('cv'), g=cv.getContext('2d');
+const bg=document.createElement('canvas'), LH=9;
+let W,H,dpr,cw,cols,rows,zb,br,mt,cnt,fc;
+function font(c){c.font='9px ui-monospace,Menlo,Consolas,monospace';c.textBaseline='top'}
+function resize(){
+  dpr=Math.min(devicePixelRatio||1,1.5); W=cv.clientWidth; H=cv.clientHeight;
+  cv.width=bg.width=W*dpr; cv.height=bg.height=H*dpr;
+  g.setTransform(dpr,0,0,dpr,0,0); font(g); cw=g.measureText('M').width;
+  cols=Math.ceil(W/cw); rows=Math.ceil(H/LH);
+  const n=cols*rows;
+  zb=new Float32Array(n); br=new Float32Array(n); mt=new Uint8Array(n); cnt=new Uint16Array(n); fc=Array(n);
+  const b=bg.getContext('2d'); b.setTransform(dpr,0,0,dpr,0,0); font(b); b.fillStyle='#1b2333';
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const floor=r>rows*.72, dx=(c-cols/2)/Math.max(1,r-rows*.66);
+    let ch='';
+    if(floor) ch=Math.abs(dx*2-Math.round(dx*2))<.09?'.':r%4==0&&c%2==0?'-':'';
+    else if(r%5==0&&c%6==0) ch='.';
+    if(ch) b.fillText(ch,c*cw,r*LH);
+  }
+}
+addEventListener('resize',resize); resize();
+
+function plot(sx,sy,z,m,b,ch){
+  const c=sx/cw|0, r=sy/LH|0;
+  if(sx<0||sy<0||c>=cols||r>=rows)return;
+  const i=r*cols+c;
+  cnt[i]++;
+  if(z>zb[i]){zb[i]=z;mt[i]=m;br[i]=b;fc[i]=ch}
+}
+
+const glyphs=new Map();
+function glyph(ch,color){
+  const key=ch+color+dpr;
+  let c=glyphs.get(key);
+  if(!c){
+    c=document.createElement('canvas'); c.width=Math.ceil(8*dpr); c.height=Math.ceil(11*dpr);
+    const x=c.getContext('2d'); x.scale(dpr,dpr); font(x); x.fillStyle=color; x.fillText(ch,0,0);
+    glyphs.set(key,c);
+  }
+  return c;
+}
+function render(time){
+  zb.fill(-1e9); cnt.fill(0);
+  const ang=time*TAU/20, co=Math.cos(ang), si=Math.sin(ang);
+  const S=Math.min(H/1.45,W/1.04);
+  for(const p of pts){
+    const age=time-p.t; if(age<0)continue;
+    let x=p.x,y=p.y,z=p.z,b=p.b,ch=p.ch,bias=0;
+    if(p.c){
+      const u=clamp(age/.4)-1, s=1+2.7*u*u*u+1.7*u*u;
+      x=p.c[0]+(x-p.c[0])*s; y=p.c[1]+(y-p.c[1])*s; z=p.c[2]+(z-p.c[2])*s;
+    } else b*=clamp(age/.35);
+    const xr=x*co-z*si, zr=x*si+z*co, k=3.2/(3.2-zr);
+    let shade=.42+.58*clamp(zr*1.3+.55);
+    if(p.light){
+      const tw=.5+.5*Math.sin(time*p.sp+p.ph);
+      b=.55+.45*tw; ch=tw>.6?'@':tw>.25?'*':'+'; bias=.04; shade=.6+.4*shade;
+    }
+    plot(W/2+xr*k*S, H*.49-(y-.45-zr*.14)*k*S, zr+bias, p.m, b*shade, ch);
+  }
+  for(const f of flakes){
+    const x=(f.x+Math.sin(time*.9+f.ph)*.025+1)%1, y=(f.y+time*f.v)%1;
+    plot(x*W,y*H,f.plus?-2:-3,1,f.plus?.75:.4,f.plus?'+':'.');
+  }
+  g.clearRect(0,0,W,H); g.drawImage(bg,0,0,W,H);
+  for(let i=0;i<zb.length;i++){
+    if(!cnt[i])continue;
+    const level=clamp(br[i]*(.72+Math.min(cnt[i],6)*.08));
+    const color=COL[mt[i]][Math.min(5,br[i]*6.5|0)];
+    const im=glyph(fc[i]||RAMP[1+Math.min(12,level*13|0)],color);
+    g.drawImage(im,(i%cols)*cw,(i/cols|0)*LH,im.width/dpr,im.height/dpr);
+  }
+}
+
+
+// hiasan kartu (SVG)
+(function(){
+  let a='', n=7;
+  const r=()=>(n=n*16807%2147483647)/2147483647;
+  const G=['#3f9a62','#2f8252','#72ad76','#a3c9a8'], pick=()=>G[r()*4|0];
+  const put=(x,y,d,body)=>a+=`<g transform="translate(${x} ${y}) rotate(${d})">${body}</g>`;
+  function pine(x,y,d,l){
+    let b=`<path d="M0 0Q${l/2} -5 ${l} 0" stroke="#7a5a36" stroke-width="1.5" fill="none"/>`;
+    for(let i=3;i<l;i+=2.6)for(const k of[-1,1]) b+=`<path d="M${i} -2l${8+r()*5} ${k*(7+r()*7)*(1-i/l*.5)}" stroke="${pick()}" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>`;
+    put(x,y,d,b);
+  }
+  function euca(x,y,d,l){
+    let b=`<path d="M0 0Q${l/2} 8 ${l} 0" stroke="#6f8a6a" fill="none"/>`;
+    for(let i=8;i<=l;i+=10){const k=i%20<10?-1:1;b+=`<ellipse cx="${i}" cy="${k*7+3}" rx="5.5" ry="4.5" fill="${r()<.5?'#8fb3a0':'#6e9b86'}" opacity=".8"/>`}
+    put(x,y,d,b);
+  }
+  const holly=(x,y,d,z=1)=>put(x,y,d,`<g transform="scale(${z})"><path d="M0 0Q8 -5 9 -13Q14 -7 20 -12Q21 -5 31 -6Q28 0 34 0Q28 2 31 8Q22 5 20 12Q14 7 9 13Q8 5 0 0Z" fill="${G[r()*2|0]}"/><path d="M2 0H31" stroke="#a9c49a" stroke-width=".8"/></g>`);
+  const berry=(x,y)=>[[0,0],[8,2],[3,8]].forEach(([i,j])=>a+=`<circle cx="${x+i}" cy="${y+j}" r="4.3" fill="#ef3347" stroke="#ffd9a0" stroke-width=".7"/><circle cx="${x+i-1.3}" cy="${y+j-1.5}" r="1.2" fill="#ffd9d9"/>`);
+  const cone=(x,y,d)=>{let b='';for(let j=0;j<5;j++)for(let i=0;i<=j%3+1;i++)b+=`<ellipse cx="${(i-(j%3+1)/2)*6}" cy="${j*4.5}" rx="4" ry="3" fill="${r()<.5?'#8a6038':'#6d4828'}"/>`;put(x,y,d,b)};
+
+  // sudut kiri atas
+  pine(0,14,8,105);pine(8,0,68,110);euca(20,30,28,85);holly(34,34,-10,1.2);holly(34,34,85);holly(34,34,160,.8);berry(30,28);cone(62,30,-40);
+  // sudut kanan bawah
+  pine(300,404,188,120);pine(290,420,250,120);euca(276,390,210,95);holly(262,382,175,1.2);holly(262,382,265);holly(262,382,-15,.8);berry(256,376);cone(232,388,45);
+  // sudut lainnya dan sisi
+  pine(300,12,160,80);euca(292,4,105,100);holly(272,26,130);berry(268,20);
+  pine(0,410,-20,80);euca(8,420,-78,110);holly(28,394,-50);berry(24,388);
+  pine(4,235,-78,70);euca(296,190,95,80);holly(8,214,20,.7);berry(281,262);
+  // lonceng dan burung
+  put(262,62,12,'<path d="M-10 14Q-7 12 -7 3Q-6 -8 0 -8Q6 -8 7 3Q7 12 10 14Z" fill="#c9a24b"/><circle cy="17" r="3" fill="#8d6d25"/><path d="M0 -8L-8 -16M0 -8L8 -16" stroke="#b81f35" stroke-width="3"/>');
+  put(52,366,-6,'<ellipse rx="13" ry="9" fill="#b9a58c"/><ellipse cx="3" cy="3" rx="8" ry="6" fill="#c8475a"/><circle cx="10" cy="-7" r="6" fill="#9c876d"/><path d="M15 -8l6 2-6 2Z" fill="#d79a32"/><circle cx="12" cy="-8" r="1.2"/><path d="M-10 -2l-13-7 3 11Z" fill="#7d6a55"/>');
+  for(let i=0;i<110;i++){
+    const x=14+r()*272,y=14+r()*392;
+    if(x>55&&x<245&&y>70&&y<340)continue;
+    a+=i%6?`<circle cx="${x}" cy="${y}" r="${.6+r()*1.3}" fill="#c9a24b" opacity=".7"/>`:`<text x="${x}" y="${y}" font-size="11" fill="#b9a675">❄︎</text>`;
+  }
+  document.getElementById('greeting').insertAdjacentHTML('afterbegin',`<svg class="bunga" viewBox="0 0 300 420" preserveAspectRatio="none">${a}</svg>`);
+})();
+
+// loop and controls
+let time=0, prev=null, acc=0, paused=false;
+const DONE=12; // detik saat pohon selesai
+const card=document.getElementById('greeting'), hint=document.getElementById('hint');
+function restart(){time=0;paused=false;card.classList.remove('open')}
+addEventListener('keydown',e=>{
+  if(e.code==='KeyR')restart();
+  if(e.code==='Space'){e.preventDefault();paused=!paused}
+});
+document.addEventListener('click',()=>{
+  if(time>=DONE && card.classList.toggle('open')) pesta();
+});
+const WARNA=['#ffd23f','#ff4d5e','#3dff8b','#53c7ff','#fff','#ff9df0'];
+const acak=(a,b)=>a+Math.random()*(b-a);
+let kembang=0;
+function partikel(css,teks,frames,opsi){
+  const e=document.createElement('span');
+  e.textContent=teks;
+  e.style.cssText='position:absolute;z-index:2;pointer-events:none;'+css;
+  document.getElementById('scene').appendChild(e);
+  e.animate(frames,Object.assign({fill:'both'},opsi)).onfinish=()=>e.remove();
+}
+function kembangApi(x,y,delay=0){
+  const c=WARNA[Math.random()*WARNA.length|0];
+  for(let i=0;i<16;i++){
+    const q=i/16*TAU, d=acak(55,100), dx=Math.cos(q)*d, dy=Math.sin(q)*d;
+    partikel(`left:${x}%;top:${y}%;width:6px;height:6px;border-radius:50%;background:${c}`,'',
+      [{transform:'translate(0,0) scale(1.3)',opacity:1},
+       {transform:`translate(${dx}px,${dy}px) scale(1)`,opacity:1,offset:.6},
+       {transform:`translate(${dx*1.15}px,${dy+45}px) scale(0)`,opacity:0}],
+      {duration:1300,delay,easing:'cubic-bezier(.15,.7,.4,1)'});
+  }
+}
+function pita(kiri){
+  const w=card.parentElement.clientWidth, h=card.parentElement.clientHeight;
+  for(let i=0;i<18;i++){
+    const dx=(kiri?1:-1)*acak(.1,.9)*w, dy=-acak(.4,.95)*h;
+    partikel(`${kiri?'left':'right'}:0;bottom:0;width:7px;height:13px;background:${WARNA[i%6]}`,'',
+      [{transform:'translate(0,0) rotate(0) rotateX(0)',easing:'cubic-bezier(.1,.8,.4,1)'},
+       {transform:`translate(${dx}px,${dy}px) rotate(${acak(200,500)}deg) rotateX(500deg)`,offset:.4,easing:'ease-in'},
+       {transform:`translate(${dx*1.1}px,40px) rotate(900deg) rotateX(1300deg)`}],
+      {duration:acak(2600,3800),delay:acak(0,200)});
+  }
+}
+function pesta(){
+  clearInterval(kembang);
+  card.animate([
+    {transform:'perspective(900px) rotateY(0) scale(.7)'},
+    {transform:'perspective(900px) rotateY(200deg) scale(1.1)',offset:.55},
+    {transform:'perspective(900px) rotateY(372deg) scale(.96)',offset:.82},
+    {transform:'perspective(900px) rotateY(360deg) scale(1)'}],
+    {duration:1300,easing:'ease-out'});
+  card.querySelectorAll('h1,.isi p').forEach((e,i)=>e.animate(
+    [{scale:0,opacity:0},{scale:1.15,opacity:1,offset:.7},{scale:1,opacity:1}],
+    {duration:700,delay:800+i*350,fill:'backwards'}));
+  pita(true); pita(false);
+  [[25,18],[75,25],[50,10]].forEach(([x,y],i)=>kembangApi(x,y,500+i*280));
+  // salju lembut, serpihan emas, dan bintang berkelip
+  const H=card.parentElement.clientHeight+60;
+  for(let i=0;i<35;i++){
+    const jenis=i%3, u=jenis==0?acak(4,11):jenis==1?acak(5,9):acak(9,17);
+    const gaya=[
+      'border-radius:50%;background:radial-gradient(circle,#fff 30%,#fff0 72%)',
+      'border-radius:2px;background:linear-gradient(135deg,#fff3b0,#e0a526 60%,#fff3b0)',
+      'background:#ffe9a8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)'][jenis];
+    const ayun=acak(15,45), fase=acak(0,TAU), putar=acak(-500,500);
+    const frames=Array.from({length:13},(_,k)=>{
+      const t=k/12;
+      return {transform:`translate(${Math.sin(fase+t*9)*ayun}px,${t*H}px) rotate(${jenis?t*putar:0}deg) scaleX(${jenis==1?Math.cos(fase+t*22):1})`,opacity:jenis==2&&k%2?.3:1};
+    });
+    partikel(`left:${acak(0,97)}%;top:-20px;width:${u}px;height:${u}px;${gaya}`,'',frames,{duration:acak(3500,6500),delay:acak(600,3500)});
+  }
+  kembang=setInterval(()=>{
+    if(!card.classList.contains('open')) return clearInterval(kembang);
+    kembangApi(acak(12,88),Math.random()<.5?acak(4,13):acak(86,94));
+  },1800);
+}
+function frame(now){
+  requestAnimationFrame(frame);
+  if(prev===null)prev=now;
+  acc+=Math.min(100,now-prev); prev=now;
+  if(acc<1000/(card.classList.contains('open')?15:30)-1)return;
+  if(!paused)time+=acc/1000;
+  acc=0;
+  hint.classList.toggle('show',time>=DONE&&!card.classList.contains('open'));
+  render(time);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
