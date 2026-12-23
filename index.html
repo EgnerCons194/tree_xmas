@@ -54,6 +54,8 @@ canvas{width:100%;height:100%;display:block}
 #greeting{animation:ayun 3.5s ease-in-out infinite}
 #greeting.open{animation:none}
 #greeting h1{animation:none;filter:none}
+.isi p,.kalimat{text-wrap:balance}
+.kalimat{display:block;margin:.5em 0}
 </style>
 </head>
 <body>
@@ -66,7 +68,7 @@ canvas{width:100%;height:100%;display:block}
       <div class="lampu"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
       <div class="isi">
         <div class="bintang">🎅🎄🎁</div>
-        <p>May the peace and love of Christmas always be with you and your family. May all the good things come your way.<br>God bless you! ❤️<br>- Egner</p>
+        <p>May the peace and love of Christmas always be with you and your&nbsp;family.<span class="kalimat">May all the good things come&nbsp;your&nbsp;way.</span><br>God bless you! ❤️<br>- Egner</p>
       </div>
     </header>
     <div id="hint">✨ Tap to open your card ✨</div>
@@ -273,7 +275,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Space'){e.preventDefault();paused=!paused}
 });
 document.addEventListener('click',()=>{
-  if(time>=DONE && card.classList.toggle('open')) pesta();
+  if(time>=DONE) bukaTutup();
 });
 const WARNA=['#ffd23f','#ff4d5e','#3dff8b','#53c7ff','#fff','#ff9df0'];
 const acak=(a,b)=>a+Math.random()*(b-a);
@@ -309,15 +311,9 @@ function pita(kiri){
 }
 function pesta(){
   clearInterval(kembang);
-  card.animate([
-    {transform:'perspective(900px) rotateY(0) scale(.7)'},
-    {transform:'perspective(900px) rotateY(200deg) scale(1.1)',offset:.55},
-    {transform:'perspective(900px) rotateY(372deg) scale(.96)',offset:.82},
-    {transform:'perspective(900px) rotateY(360deg) scale(1)'}],
-    {duration:1300,easing:'ease-out'});
   card.querySelectorAll('h1,.isi p').forEach((e,i)=>e.animate(
-    [{scale:0,opacity:0},{scale:1.15,opacity:1,offset:.7},{scale:1,opacity:1}],
-    {duration:700,delay:800+i*350,fill:'backwards'}));
+    [{translate:'0 18px',opacity:0},{translate:'0 0',opacity:1}],
+    {duration:800,delay:350+i*200,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'}));
   pita(true); pita(false);
   [[25,18],[75,25],[50,10]].forEach(([x,y],i)=>kembangApi(x,y,500+i*280));
   // salju lembut, serpihan emas, dan bintang berkelip
@@ -339,6 +335,39 @@ function pesta(){
     if(!card.classList.contains('open')) return clearInterval(kembang);
     kembangApi(acak(12,88),Math.random()<.5?acak(4,13):acak(86,94));
   },1800);
+}
+let sibuk=false;
+const putar=(y,deg,skala)=>`perspective(900px) translateY(${y}px) rotateY(${deg}deg) scale(${skala})`;
+// jarak dan skala dari posisi kartu besar ke posisi papan kecil
+function kePapan(kecil,besar){
+  const dy=kecil.top+kecil.height/2-(besar.top+besar.height/2);
+  return putar(dy,0,.3);
+}
+async function bukaTutup(){
+  if(sibuk)return;
+  sibuk=true;
+  const ukur=()=>({top:card.offsetTop,height:card.offsetHeight});
+  const awal=ukur();
+  if(!card.classList.contains('open')){
+    card.classList.add('open');
+    pesta();
+    await card.animate(
+      [{transform:kePapan(awal,ukur()).replace('rotateY(0deg)','rotateY(-360deg)'),opacity:0},{opacity:1,offset:.25},{transform:putar(0,0,1),opacity:1}],
+      {duration:1200,easing:'cubic-bezier(.25,.8,.25,1)'}).finished;
+  }else{
+    card.classList.remove('open');
+    const kecil=ukur();
+    card.classList.add('open');
+    const tutup=card.animate(
+      [{transform:putar(0,0,1),opacity:1},{opacity:1,offset:.65},{transform:kePapan(kecil,awal).replace('rotateY(0deg)','rotateY(360deg)'),opacity:0}],
+      {duration:900,easing:'cubic-bezier(.6,0,.35,1)',fill:'forwards'});
+    await tutup.finished;
+    card.classList.remove('open');
+    tutup.cancel();
+    await card.animate([{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'none'}],
+      {duration:350,easing:'ease-out'}).finished;
+  }
+  sibuk=false;
 }
 function frame(now){
   requestAnimationFrame(frame);
